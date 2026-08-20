@@ -1,0 +1,17 @@
+.dub
+docs.json
+__dummy.html
+docs/
+/cs2d
+cs2d.so
+cs2d.dylib
+cs2d.dll
+libcs2d.a
+cs2d.a
+cs2d.lib
+cs2d-test-*
+*.exe
+*.pdb
+*.o
+*.obj
+*.lst
