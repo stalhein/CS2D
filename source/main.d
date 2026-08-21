@@ -5,72 +5,29 @@ import std.string : toStringz;
 import bindbc.glfw;
 import bindbc.opengl;
 
-import vec;
+import setup;
+import maths;
+import graphics.shader;
 
-immutable string vertexShaderSource = `
-#version 330 core
-layout (location = 0) in vec3 aPos;
-void main() {
-    gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
-}
-`;
-
-immutable string fragmentShaderSource = `
-#version 330 core
-out vec4 FragColor;
-void main() {
-    FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);
-}
-`;
+import camera;
 
 void main()
 {
     // Init GLFW
-    if (glfwInit() == GLFW_FALSE) return;
+    auto instance = new GLFWInstance;
+    if (instance is null) return;
 
-    scope(exit) glfwTerminate();
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-    auto window = glfwCreateWindow(
-        800,
-        600,
-        "DDDDDDD!!!!!",
-        null,
-        null
-    );
-
+    auto window = new Window(800, 600, "CS2D");
     if (window is null) return;
 
-    scope(exit) glfwDestroyWindow(window);
+    auto camera = new Camera(Vec3f(0.0f, 0.0f, 2.0f), 0.0f, -90.0f);
 
-    glfwMakeContextCurrent(window);
-
-    GLSupport retVal = loadOpenGL();
-    if (retVal < GLSupport.gl33)
-    {
-        if (retVal == GLSupport.noLibrary)
-        {
-            writeln("No OpenGL library found.");
-        }
-        else if (retVal == GLSupport.badLibrary)
-        {
-            writeln("Failed to load core OpenGL symbols.");
-        }
-        else
-        {
-            writefln("OpenGL 3.3 required but target system only supports %s", retVal);
-        }
-
-        return;
-    }
 
     float[] vertices = [
-        -0.5f, -0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f
+        -0.5f, -0.5f, -2.0f,
+        0.5f, -0.5f, -2.0f,
+        0.0f, 0.5f, -2.0f
     ];
 
     GLuint vbo, vao;
@@ -85,61 +42,37 @@ void main()
     glEnableVertexAttribArray(0);
 
     // Shaders 
-    int success;
-    char[512] infoLog;
+    auto shader = new Shader("shaders/vertex.glsl", "shaders/fragment.glsl");
 
-    const(char)* v = vertexShaderSource.toStringz();
-    GLuint vertexShader;
-    vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &v, null);
-    glCompileShader(vertexShader);
+    float deltaTime = 0.0f;
+    float lastTime = glfwGetTime();
+    while (!window.shouldClose) {
+        float current = glfwGetTime();
+        deltaTime = current - lastTime;
+        lastTime = current;
 
-    glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(vertexShader, 512, null, infoLog.ptr);
-        writefln("ERROR::SHADER::VERTEX::COMPILATION_FAILED\n%s", infoLog);
-        return;
-    }
+        window.pollEvents();
 
-    const(char)* f = fragmentShaderSource.toStringz();
-    GLuint fragmentShader;
-    fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, &f, null);
-    glCompileShader(fragmentShader);
+        camera.rotate(window.xOffset, window.yOffset);
+        window.xOffset = 0.0f;
+        window.yOffset = 0.0f;
 
-    glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(fragmentShader, 512, null, infoLog.ptr);
-        writefln("ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n%s", infoLog);
-        return;
-    }
-
-    GLuint shader;
-    shader = glCreateProgram();
-    glAttachShader(shader, vertexShader);
-    glAttachShader(shader, fragmentShader);
-    glLinkProgram(shader);
-
-    glGetProgramiv(shader, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(shader, 512, null, infoLog.ptr);
-        writefln("ERROR::SHADER::PROGRAMME::LINKING_FAILED\n%s", infoLog);
-        return;
-    }
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-
-    while (glfwWindowShouldClose(window) == GLFW_FALSE) {
-        glfwPollEvents();
+        if (glfwGetKey(window.handle, GLFW_KEY_W) == GLFW_PRESS) camera.move(MOVE.FORWARD, deltaTime);
+        if (glfwGetKey(window.handle, GLFW_KEY_S) == GLFW_PRESS) camera.move(MOVE.BACKWARD, deltaTime);
+        if (glfwGetKey(window.handle, GLFW_KEY_SPACE) == GLFW_PRESS) camera.move(MOVE.UP, deltaTime);
+        if (glfwGetKey(window.handle, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) camera.move(MOVE.DOWN, deltaTime);
+        if (glfwGetKey(window.handle, GLFW_KEY_D) == GLFW_PRESS) camera.move(MOVE.RIGHT, deltaTime);
+        if (glfwGetKey(window.handle, GLFW_KEY_A) == GLFW_PRESS) camera.move(MOVE.LEFT, deltaTime);
 
         glClearColor(0.2f, 0.3f, 0.8f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        shader.use();
+        shader.set("uProjection", perspective(radians(60.0f), window.aspect, 0.1f, 100.0f));
+        shader.set("uView", camera.getViewMatrix());
         glBindVertexArray(vao);
-        glUseProgram(shader);
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
-        glfwSwapBuffers(window);
+        window.swapBuffers();
     }
 }

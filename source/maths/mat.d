@@ -1,26 +1,24 @@
 
-module mat;
+module maths.mat;
 
 import std.math : tan;
 import std.traits : isFloatingPoint;
 
+import maths.vec;
+
 struct Mat4(T)
 {
-    T[16] data;
+    T[16] data = 0;
 
     ref T opIndex(size_t row, size_t col)
     {
-        return data[row * 4 + col];
+        return data[col * 4 + row];
     }
 
-    T opIndex(size_t row, size_t col)
-    {
-        return data[row * 4 + col];
-    }
-
-    Mat!T opBinary(string op)(Mat4!T rhs) if (op == "*")
+    Mat4!T opBinary(string op)(Mat4!T rhs) if (op == "*")
     {
         Mat4!T result;
+        result.data = 0;
 
         foreach(row; 0 .. 4)
         {
@@ -31,7 +29,9 @@ struct Mat4(T)
                 }
             }
         }
+        return result;
     }
+
 }
 
 alias Mat4f = Mat4!float;
@@ -52,8 +52,8 @@ Mat4!T perspective(T)(T fov, T aspect, T near, T far) if (isFloatingPoint!T)
     result[0, 0] = f / aspect;
     result[1, 1] = f;
     result[2, 2] = (far + near) / (near - far);
-    result[2, 3] = T(-1);
-    result[3, 2] = (T(2) * far * near) / (near - far);
+    result[2, 3] = (T(2) * far * near) / (near - far);
+    result[3, 2] = T(-1);
 
     return result;
 }

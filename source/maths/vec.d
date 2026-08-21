@@ -1,18 +1,56 @@
 
-module vec;
+module maths.vec;
 
 import std.math : sqrt;
 import std.traits : isFloatingPoint;
 
 struct Vec3(T)
 {
-    T x, y, z;
+    T[3] data;
+
+    @property ref T x() { return data[0]; }
+    @property ref T y() { return data[1]; }
+    @property ref T z() { return data[2]; }
+    
+    @property T x() const { return data[0]; }
+    @property T y() const { return data[1]; }
+    @property T z() const { return data[2]; }
+
+    @property T lengthSquared() const
+    {
+        return x*x + y*y + z*z;
+    }
+
+    static if (isFloatingPoint!T)
+    {
+        @property T length() const
+        {
+            return sqrt(lengthSquared);
+        }
+    }
 
     this(T x, T y, T z)
     {
         this.x = x;
         this.y = y;
         this.z = z;
+    }
+
+    this(T v)
+    {
+        this.x = v;
+        this.y = v;
+        this.z = v;
+    }
+
+    ref T opIndex(size_t i) 
+    {
+        return data[i];
+    }
+
+    const T opIndex(size_t i)
+    {
+        return data[i];
     }
 
     Vec3 opUnary(string op)() const if (op == "-")
@@ -48,13 +86,6 @@ T dot(T)(Vec3!T a, Vec3!T b)
     return a.x*b.x + a.y*b.y + a.z*b.z;
 }
 
-alias lengthSquared = dot;
-
-T length(T)(Vec3!T a)
-{
-    return sqrt(dot(a));
-}
-
 Vec3!T cross(T)(Vec3!T a, Vec3!T b)
 {
     return Vec3!T(
@@ -66,10 +97,8 @@ Vec3!T cross(T)(Vec3!T a, Vec3!T b)
 
 Vec3!T normalise(T)(Vec3!T a) if (isFloatingPoint!T)
 {
-    T lengthSquared = ;
-    if (T == cast(T) 0.0) return a;
+    T ls = a.lengthSquared;
+    if (ls == T(0)) return a;
 
-    T length = sqrt(lengthSquared);
-
-    return a / length;
+    return a / sqrt(ls);
 }
