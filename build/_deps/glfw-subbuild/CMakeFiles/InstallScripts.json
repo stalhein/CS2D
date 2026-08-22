@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/twhite/Projects/CS2D/build/_deps/glfw-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

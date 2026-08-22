@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/twhite/Projects/CS2D/build/_deps/cglm-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
