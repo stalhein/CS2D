@@ -140,12 +140,12 @@ void shader_set_float(Shader instance, const char *name, float value)
     glUniform1f(uniform_location(instance, name), value);
 }
 
-void shader_set_vec3(Shader instance, const char *name, vec3 value)
+void shader_set_vec3(Shader instance, const char *name, vec3s value)
 {
-    glUniform3fv(uniform_location(instance, name), 1, value);
+    glUniform3fv(uniform_location(instance, name), 1, value.raw);
 }
 
-void shader_set_mat4(Shader instance, const char *name, mat4 value)
+void shader_set_mat4(Shader instance, const char *name, mat4s value)
 {
-    glUniformMatrix4fv(uniform_location(instance, name), 1, GL_FALSE, (float *)value);
+    glUniformMatrix4fv(uniform_location(instance, name), 1, GL_FALSE, (float *)&value);
 }

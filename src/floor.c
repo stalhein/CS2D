@@ -50,9 +50,10 @@ void floor_destroy(Floor *floor)
   free(floor);
 }
 
-void floor_render(Floor *floor)
+void floor_render(Floor *floor, mat4s pv)
 {
   shader_use(floor->shader);
+  shader_set_mat4(floor->shader, "uPV", pv);
   glBindVertexArray(floor->vao);
   glDrawArrays(GL_TRIANGLES, 0, 6);
   glBindVertexArray(0);

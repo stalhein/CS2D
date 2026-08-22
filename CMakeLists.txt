@@ -27,7 +27,8 @@ option(CGLM_USE_C99 "" ON)
 FetchContent_MakeAvailable(cglm)
 
 
-add_executable(CS2D 
+add_executable(CS2D
+    src/camera.c
     src/main.c 
     src/glfw_instance.c
     src/floor.c

@@ -2,6 +2,8 @@
 
 #include <glad/glad.h>
 
+#include <cglm/struct.h>
+
 #include "settings.h"
 #include "shader.h"
 
@@ -19,4 +21,4 @@ Floor *floor_new(void);
 
 void floor_destroy(Floor *floor);
 
-void floor_render(Floor *floor);
+void floor_render(Floor *floor, mat4s pv);
